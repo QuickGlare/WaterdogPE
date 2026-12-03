@@ -45,6 +45,7 @@ import dev.waterdog.waterdogpe.network.protocol.rewrite.RewriteMaps;
 import dev.waterdog.waterdogpe.network.protocol.rewrite.types.RewriteData;
 import dev.waterdog.waterdogpe.network.protocol.handler.upstream.ResourcePacksHandler;
 import dev.waterdog.waterdogpe.network.protocol.handler.upstream.ConnectedUpstreamHandler;
+import dev.waterdog.waterdogpe.utils.config.proxy.RestrictedProtocolsSettings;
 import dev.waterdog.waterdogpe.utils.types.Permission;
 import dev.waterdog.waterdogpe.utils.types.TextContainer;
 import dev.waterdog.waterdogpe.utils.types.TranslationContainer;
@@ -222,6 +223,14 @@ public class ProxiedPlayer implements CommandSender {
 
             if (!this.isConnected() || this.disconnectReason != null) { // player might have disconnected itself
                 this.disconnect(this.disconnectReason == null ? "Already disconnected" : this.disconnectReason);
+                return;
+            }
+
+            RestrictedProtocolsSettings restricted = this.proxy.getConfiguration().getRestrictedProtocols();
+            if (!restricted.allows(this)) {
+                this.getLogger().info("[{}|{}] <-> Disconnecting: protocol {} needs the {} permission",
+                        this.getAddress(), this.getName(), this.getProtocol().getProtocol(), restricted.getPermission());
+                this.disconnect(restricted.getMessage());
                 return;
             }
 

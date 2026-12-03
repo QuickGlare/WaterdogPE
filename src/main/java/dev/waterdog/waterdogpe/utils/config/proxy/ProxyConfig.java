@@ -113,6 +113,10 @@ public class ProxyConfig extends YamlConfig {
     @Comment("NetherNet settings, used when listener.transport is nethernet or both")
     private NetherNetSettings netherNetSettings = new NetherNetSettings();
 
+    @Path("restricted_protocols")
+    @Comment("Supported versions that only players with a permission can join with")
+    private RestrictedProtocolsSettings restrictedProtocols = new RestrictedProtocolsSettings();
+
     @Path("permissions")
     @Comment("Case-Sensitive permission list for players (empty using {})")
     private Object2ObjectOpenHashMap<String, List<String>> playerPermissions = new Object2ObjectOpenHashMap<>() {{
