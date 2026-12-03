@@ -319,9 +319,11 @@ public class ProxyConfigTest {
         File file = newFile();
         Files.writeString(file.toPath(), "restricted_protocols: [latest]\n");
 
-        InvalidConfigurationException e = assertThrows(InvalidConfigurationException.class,
-                () -> new ProxyConfig(file).init());
-        assertEquals("restricted_protocols has latest, which is not a protocol number", e.getMessage());
+        Throwable failure = assertThrows(InvalidConfigurationException.class, () -> new ProxyConfig(file).init());
+        while (failure.getCause() != null) {
+            failure = failure.getCause();
+        }
+        assertEquals("\"latest\" is not a whole number", failure.getMessage());
     }
 
     @Test

@@ -20,6 +20,7 @@ import dev.waterdog.waterdogpe.network.connection.codec.compression.CompressionT
 import dev.waterdog.waterdogpe.utils.config.ServerList;
 import dev.waterdog.waterdogpe.utils.config.serializer.CompressionAlgorithmConverter;
 import dev.waterdog.waterdogpe.utils.config.serializer.InetSocketAddressConverter;
+import dev.waterdog.waterdogpe.utils.config.serializer.IntegerConverter;
 import dev.waterdog.waterdogpe.utils.config.serializer.LowercaseEnumConverter;
 import dev.waterdog.waterdogpe.utils.config.serializer.ServerEntryConverter;
 import dev.waterdog.waterdogpe.utils.config.serializer.ServerListConverter;
@@ -265,6 +266,7 @@ public class ProxyConfig extends YamlConfig {
             this.addConverter(ServerListConverter.class);
             this.addConverter(CompressionAlgorithmConverter.class);
             this.addConverter(LowercaseEnumConverter.class);
+            this.addConverter(IntegerConverter.class);
         } catch (InvalidConverterException e) {
             ProxyServer.getInstance().getLogger().error("Error while initiating config converters", e);
         }
@@ -312,16 +314,6 @@ public class ProxyConfig extends YamlConfig {
         } finally {
             this.deferWrites = false;
         }
-        // Yamler keeps list entries as YAML parsed them, so a quoted "2259" would never match
-        List<Integer> restricted = new ArrayList<>();
-        for (Object entry : (List<?>) this.restrictedProtocols) {
-            try {
-                restricted.add(Integer.parseInt(String.valueOf(entry).trim()));
-            } catch (NumberFormatException e) {
-                throw new InvalidConfigurationException("restricted_protocols has " + entry + ", which is not a protocol number");
-            }
-        }
-        this.restrictedProtocols = restricted;
         if (this.outdated || SettingsSection.upgradedSections(this)) {
             this.outdated = false;
             this.save();
