@@ -21,7 +21,8 @@ import net.cubespace.Yamler.Config.InternalConverter;
 import java.lang.reflect.ParameterizedType;
 
 /**
- * Yamler leaves list entries as YAML parsed them, so a quoted "2259" would stay a String inside a List<Integer>.
+ * Reads every whole-number option, quoted or not. Yamler leaves list entries as YAML parsed them, so a quoted
+ * "2259" would otherwise stay a String inside a List<Integer>.
  */
 public class IntegerConverter implements Converter {
 
@@ -42,7 +43,7 @@ public class IntegerConverter implements Converter {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("\"" + value + "\" is not a whole number");
+            throw new IllegalArgumentException("\"" + value + "\" is not a valid integer");
         }
     }
 

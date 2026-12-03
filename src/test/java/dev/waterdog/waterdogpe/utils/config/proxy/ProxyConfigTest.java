@@ -323,7 +323,7 @@ public class ProxyConfigTest {
         while (failure.getCause() != null) {
             failure = failure.getCause();
         }
-        assertEquals("\"latest\" is not a whole number", failure.getMessage());
+        assertEquals("\"latest\" is not a valid integer", failure.getMessage());
     }
 
     @Test
