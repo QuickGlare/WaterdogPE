@@ -18,37 +18,38 @@ package dev.waterdog.waterdogpe.utils.config.proxy;
 import dev.waterdog.waterdogpe.player.ProxiedPlayer;
 import lombok.Getter;
 import net.cubespace.Yamler.Config.Comment;
-import net.cubespace.Yamler.Config.Comments;
 import net.cubespace.Yamler.Config.Path;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Protocol versions only some players may join with, such as a new Minecraft version that is not open to everyone yet.
- */
 @Getter
 public class RestrictedProtocolsSettings extends SettingsSection {
 
     @Path("protocols")
-    @Comments({
-            "Protocol numbers that only players with the permission below can join with, e.g. [2259] for 26.70.",
-            "Any other supported version stays open to everyone."
-    })
+    @Comment("Protocol numbers only players with the permission can join with, e.g. [2259] for 26.70")
     private List<Integer> protocols = new ArrayList<>();
 
     @Path("permission")
-    @Comment("The permission that lets a player join with a restricted protocol")
     private String permission = "waterdog.protocol.restricted";
 
     @Path("message")
-    @Comment("The disconnect message for everyone else. A translation key such as disconnectionScreen.outdatedServer is shown in the player's language")
+    @Comment("Disconnect message for everyone else. A translation key is shown in the player's language")
     private String message = "disconnectionScreen.outdatedServer";
 
-    /**
-     * Whether the player may stay on the protocol it logged in with. Permissions are only known once
-     * PlayerLoginEvent has completed, as permission plugins load the player during it.
-     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    public void loadFromMap(Map section, Class clazz) throws Exception {
+        super.loadFromMap(section, clazz);
+        // Yamler keeps list entries as YAML parsed them, so a quoted "2259" would never match
+        List<Integer> parsed = new ArrayList<>(this.protocols.size());
+        for (Object entry : (List<?>) this.protocols) {
+            parsed.add(Integer.parseInt(String.valueOf(entry).trim()));
+        }
+        this.protocols = parsed;
+    }
+
     public boolean allows(ProxiedPlayer player) {
         return !this.protocols.contains(player.getProtocol().getProtocol()) || player.hasPermission(this.permission);
     }

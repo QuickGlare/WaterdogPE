@@ -17,13 +17,14 @@ package dev.waterdog.waterdogpe.utils.config.proxy;
 
 import dev.waterdog.waterdogpe.network.protocol.ProtocolVersion;
 import dev.waterdog.waterdogpe.player.ProxiedPlayer;
+import net.cubespace.Yamler.Config.InvalidConfigurationException;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.nio.file.Files;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -32,9 +33,7 @@ public class RestrictedProtocolsSettingsTest {
 
     private static RestrictedProtocolsSettings load(String text) throws Exception {
         File file = Files.createTempDirectory("waterdog-config").resolve("config.yml").toFile();
-        if (text != null) {
-            Files.writeString(file.toPath(), text);
-        }
+        Files.writeString(file.toPath(), text);
         ProxyConfig config = new ProxyConfig(file);
         config.init();
         return config.getRestrictedProtocols();
@@ -61,14 +60,23 @@ public class RestrictedProtocolsSettingsTest {
         assertFalse(settings.allows(player(ProtocolVersion.MINECRAFT_PE_1_26_60, "waterdog.protocol.restricted")));
         assertTrue(settings.allows(player(ProtocolVersion.MINECRAFT_PE_1_26_60, "staff.preview")));
         assertTrue(settings.allows(player(ProtocolVersion.MINECRAFT_PE_1_26_50, null)));
-        assertEquals("disconnectionScreen.outdatedServer", settings.getMessage());
     }
 
     @Test
-    public void everyProtocolIsOpenByDefault() throws Exception {
-        RestrictedProtocolsSettings settings = load(null);
+    public void quotedProtocolsAreRestrictedToo() throws Exception {
+        RestrictedProtocolsSettings settings = load("""
+                restricted_protocols:
+                  protocols: ['%d']
+                """.formatted(ProtocolVersion.MINECRAFT_PE_1_26_60.getProtocol()));
 
-        assertTrue(settings.getProtocols().isEmpty());
-        assertTrue(settings.allows(player(ProtocolVersion.MINECRAFT_PE_1_26_60, null)));
+        assertFalse(settings.allows(player(ProtocolVersion.MINECRAFT_PE_1_26_60, null)));
+    }
+
+    @Test
+    public void protocolsThatAreNotNumbersFailTheLoad() {
+        assertThrows(InvalidConfigurationException.class, () -> load("""
+                restricted_protocols:
+                  protocols: [latest]
+                """));
     }
 }

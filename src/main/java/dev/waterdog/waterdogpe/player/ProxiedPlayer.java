@@ -226,7 +226,8 @@ public class ProxiedPlayer implements CommandSender {
                 return;
             }
 
-            RestrictedProtocolsSettings restricted = this.proxy.getConfiguration().getRestrictedProtocols();
+            // Permission plugins load the player during PlayerLoginEvent, so the protocol check can't run earlier
+            RestrictedProtocolsSettings restricted =this.proxy.getConfiguration().getRestrictedProtocols();
             if (!restricted.allows(this)) {
                 this.getLogger().info("[{}|{}] <-> Disconnecting: protocol {} needs the {} permission",
                         this.getAddress(), this.getName(), this.getProtocol().getProtocol(), restricted.getPermission());
