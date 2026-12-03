@@ -45,7 +45,6 @@ import dev.waterdog.waterdogpe.network.protocol.rewrite.RewriteMaps;
 import dev.waterdog.waterdogpe.network.protocol.rewrite.types.RewriteData;
 import dev.waterdog.waterdogpe.network.protocol.handler.upstream.ResourcePacksHandler;
 import dev.waterdog.waterdogpe.network.protocol.handler.upstream.ConnectedUpstreamHandler;
-import dev.waterdog.waterdogpe.utils.config.proxy.RestrictedProtocolsSettings;
 import dev.waterdog.waterdogpe.utils.types.Permission;
 import dev.waterdog.waterdogpe.utils.types.TextContainer;
 import dev.waterdog.waterdogpe.utils.types.TranslationContainer;
@@ -227,11 +226,10 @@ public class ProxiedPlayer implements CommandSender {
             }
 
             // Permission plugins load the player during PlayerLoginEvent, so the protocol check can't run earlier
-            RestrictedProtocolsSettings restricted = this.proxy.getConfiguration().getRestrictedProtocols();
-            if (!restricted.allows(this)) {
-                this.getLogger().info("[{}|{}] <-> Disconnecting: protocol {} needs the {} permission",
-                        this.getAddress(), this.getName(), this.getProtocol().getProtocol(), restricted.getPermission());
-                this.disconnect(restricted.getMessage());
+            int protocol = this.getProtocol().getProtocol();
+            if (this.proxy.getConfiguration().getRestrictedProtocols().contains(protocol) && !this.hasPermission("inbedrockbridge.admin")) {
+                this.getLogger().info("[{}|{}] <-> Disconnecting: protocol {} is restricted", this.getAddress(), this.getName(), protocol);
+                this.disconnect("disconnectionScreen.outdatedServer");
                 return;
             }
 

@@ -114,8 +114,8 @@ public class ProxyConfig extends YamlConfig {
     private NetherNetSettings netherNetSettings = new NetherNetSettings();
 
     @Path("restricted_protocols")
-    @Comment("Supported versions that only players with a permission can join with")
-    private RestrictedProtocolsSettings restrictedProtocols = new RestrictedProtocolsSettings();
+    @Comment("Protocol numbers only players with inbedrockbridge.admin can join with, e.g. [2259] for 26.70")
+    private List<Integer> restrictedProtocols = new ArrayList<>();
 
     @Path("permissions")
     @Comment("Case-Sensitive permission list for players (empty using {})")
@@ -312,6 +312,16 @@ public class ProxyConfig extends YamlConfig {
         } finally {
             this.deferWrites = false;
         }
+        // Yamler keeps list entries as YAML parsed them, so a quoted "2259" would never match
+        List<Integer> restricted = new ArrayList<>();
+        for (Object entry : (List<?>) this.restrictedProtocols) {
+            try {
+                restricted.add(Integer.parseInt(String.valueOf(entry).trim()));
+            } catch (NumberFormatException e) {
+                throw new InvalidConfigurationException("restricted_protocols has " + entry + ", which is not a protocol number");
+            }
+        }
+        this.restrictedProtocols = restricted;
         if (this.outdated || SettingsSection.upgradedSections(this)) {
             this.outdated = false;
             this.save();

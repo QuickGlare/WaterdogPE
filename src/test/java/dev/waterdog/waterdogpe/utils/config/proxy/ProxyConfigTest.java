@@ -305,6 +305,26 @@ public class ProxyConfigTest {
     }
 
     @Test
+    public void restrictedProtocolsAreReadAsNumbersQuotedOrNot() throws Exception {
+        File file = newFile();
+        Files.writeString(file.toPath(), "restricted_protocols: [2225, '2259']\n");
+        ProxyConfig config = new ProxyConfig(file);
+        config.init();
+
+        assertEquals(List.of(2225, 2259), config.getRestrictedProtocols());
+    }
+
+    @Test
+    public void restrictedProtocolsThatAreNotNumbersFailTheLoad() throws Exception {
+        File file = newFile();
+        Files.writeString(file.toPath(), "restricted_protocols: [latest]\n");
+
+        InvalidConfigurationException e = assertThrows(InvalidConfigurationException.class,
+                () -> new ProxyConfig(file).init());
+        assertEquals("restricted_protocols has latest, which is not a protocol number", e.getMessage());
+    }
+
+    @Test
     public void currentFilesAreLeftAsTheyAre() throws Exception {
         File file = newFile();
         new ProxyConfig(file).init();
